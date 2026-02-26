@@ -7,9 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { analyzeJD } from "@/lib/analysisEngine";
 import { saveAnalysis } from "@/lib/historyManager";
-import { FileText, Building2, Briefcase, Sparkles } from "lucide-react";
+import { FileText, Building2, Briefcase, Sparkles, AlertTriangle } from "lucide-react";
+
+const MIN_JD_LENGTH = 200;
 
 export default function AnalyzePage() {
   const router = useRouter();
@@ -33,6 +36,7 @@ export default function AnalyzePage() {
   };
 
   const isFormValid = jdText.trim().length > 0;
+  const isJdTooShort = jdText.length > 0 && jdText.length < MIN_JD_LENGTH;
 
   return (
     <div className="max-w-4xl mx-auto">
@@ -87,6 +91,7 @@ export default function AnalyzePage() {
             <Label htmlFor="jd" className="flex items-center gap-2">
               <FileText className="h-4 w-4 text-slate-500" />
               Job Description
+              <span className="text-red-500">*</span>
             </Label>
             <Textarea
               id="jd"
@@ -94,6 +99,7 @@ export default function AnalyzePage() {
               value={jdText}
               onChange={(e) => setJdText(e.target.value)}
               className="min-h-[300px] resize-none"
+              required
             />
             <p className="text-sm text-slate-500">
               {jdText.length} characters{" "}
@@ -103,6 +109,15 @@ export default function AnalyzePage() {
                 </span>
               )}
             </p>
+            
+            {isJdTooShort && (
+              <Alert className="mt-2 bg-amber-50 border-amber-200">
+                <AlertTriangle className="h-4 w-4 text-amber-600" />
+                <AlertDescription className="text-amber-800">
+                  This JD is too short to analyze deeply. Paste full JD for better output.
+                </AlertDescription>
+              </Alert>
+            )}
           </div>
 
           <Button
